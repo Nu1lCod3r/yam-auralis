@@ -2456,10 +2456,15 @@ fun MainApp(
     if (showSettings) {
         var settingsTab by remember { mutableIntStateOf(0) }
         var crossfadeSec by remember { mutableIntStateOf(YandexMusicApi.crossfadeSeconds) }
-        ModalBottomSheet(onDismissRequest = { showSettings = false }) {
+        val settingsSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        ModalBottomSheet(
+            onDismissRequest = { showSettings = false },
+            sheetState = settingsSheetState
+        ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .fillMaxHeight(0.76f)
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 20.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
