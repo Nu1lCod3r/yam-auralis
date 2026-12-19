@@ -32,6 +32,12 @@ FckCensor · SoundCloud · Моя волна · 10-полосный EQ · Ада
 </p>
 
 <p align="center">
+  <img src="screenshots/landscape.jpg" width="440" alt="Горизонтальный режим и текст" />
+  &nbsp;&nbsp;
+  <img src="screenshots/quote.jpg" width="210" alt="Карточка цитаты" />
+</p>
+
+<p align="center">
   <img src="screenshots/widgets.jpg" width="240" alt="Виджеты 2x2, 4x1 и 4x2" />
   &nbsp;&nbsp;
   <img src="screenshots/settings.jpg" width="215" alt="Настройки" />
