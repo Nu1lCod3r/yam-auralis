@@ -174,7 +174,32 @@ fun MainApp(
         selectedTab = returnTabAfterDetail
     }
 
+    var artistPickerNames by remember { mutableStateOf<List<String>>(emptyList()) }
+
+    fun openArtistByName(artistName: String) {
+        showFullPlayer = false
+        returnTabAfterDetail = selectedTab
+        scope.launch {
+            isBusy = true
+            val found = YandexMusicApi.searchAll(artistName).artists.firstOrNull()
+            if (found != null) {
+                selectedArtist = found
+                openCollectionView = "artist"
+                selectedTab = 2
+                artistBriefInfo = YandexMusicApi.getArtistBriefInfo(found.id)
+                artistTracks = artistBriefInfo?.popularTracks?.takeIf { it.isNotEmpty() }
+                    ?: YandexMusicApi.getArtistTracks(found.id)
+            }
+            isBusy = false
+        }
+    }
+
     fun openArtistFromTrack(tr: TrackItem) {
+        val allNames = tr.artist.split(",").map { it.trim() }.filter { it.isNotBlank() }.distinct()
+        if (allNames.size > 1) {
+            artistPickerNames = allNames
+            return
+        }
         showFullPlayer = false
         returnTabAfterDetail = selectedTab
         val primaryName = tr.artist.substringBefore(",").trim()
@@ -2445,6 +2470,100 @@ fun MainApp(
                             },
                             onMore = { menuTrack = qtr }
                         )
+                    }
+                }
+                Spacer(Modifier.height(16.dp))
+            }
+        }
+    }
+
+    // Multi-artist picker BottomSheet when a track has featured artists
+    if (artistPickerNames.isNotEmpty()) {
+        val names = artistPickerNames
+        var resolvedArtists by remember(names) { mutableStateOf<Map<String, ArtistItem?>>(emptyMap()) }
+        LaunchedEffect(names) {
+            val map = mutableMapOf<String, ArtistItem?>()
+            names.forEach { n ->
+                map[n] = YandexMusicApi.searchAll(n).artists.firstOrNull()
+                resolvedArtists = map.toMap()
+            }
+        }
+        ModalBottomSheet(onDismissRequest = { artistPickerNames = emptyList() }) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text("Исполнители", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(4.dp))
+                names.forEach { name ->
+                    val art = resolvedArtists[name]
+                    Surface(
+                        onClick = {
+                            artistPickerNames = emptyList()
+                            if (art != null) {
+                                showFullPlayer = false
+                                returnTabAfterDetail = selectedTab
+                                selectedArtist = art
+                                openCollectionView = "artist"
+                                selectedTab = 2
+                                scope.launch {
+                                    isBusy = true
+                                    artistBriefInfo = YandexMusicApi.getArtistBriefInfo(art.id)
+                                    artistTracks = artistBriefInfo?.popularTracks?.takeIf { it.isNotEmpty() }
+                                        ?: YandexMusicApi.getArtistTracks(art.id)
+                                    isBusy = false
+                                }
+                            } else {
+                                openArtistByName(name)
+                            }
+                        },
+                        shape = RoundedCornerShape(18.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(14.dp),
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
+                        ) {
+                            if (!art?.coverUrl.isNullOrBlank()) {
+                                AsyncImage(
+                                    model = art?.coverUrl,
+                                    contentDescription = name,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier.size(44.dp).clip(CircleShape)
+                                )
+                            } else {
+                                Box(
+                                    modifier = Modifier
+                                        .size(44.dp)
+                                        .clip(CircleShape)
+                                        .background(MaterialTheme.colorScheme.primaryContainer),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        Icons.Default.Person,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onPrimaryContainer
+                                    )
+                                }
+                            }
+                            Text(
+                                text = name,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f)
+                            )
+                            Icon(
+                                Icons.Default.ChevronRight,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
                 }
                 Spacer(Modifier.height(16.dp))

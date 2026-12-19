@@ -644,7 +644,8 @@ fun MyWaveFullScreen(
                     ),
                     color = MaterialTheme.colorScheme.onSurface,
                     textAlign = TextAlign.Center,
-                    maxLines = 2,
+                    maxLines = 1,
+                    softWrap = false,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -1068,10 +1069,20 @@ fun MyWaveFullScreen(
 
                     BoxWithConstraints(
                         modifier = Modifier
-                            .fillMaxWidth()
+                            .layout { measurable, constraints ->
+                                val extraPx = 40.dp.roundToPx()
+                                val placeable = measurable.measure(
+                                    constraints.copy(
+                                        minWidth = constraints.minWidth + extraPx,
+                                        maxWidth = constraints.maxWidth + extraPx
+                                    )
+                                )
+                                layout(placeable.width, placeable.height) {
+                                    placeable.place(0, 0)
+                                }
+                            }
                             .weight(1f)
                             .padding(top = 8.dp)
-                            .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
                             .pointerInput(selectedMoodIdx) {
                                 detectHorizontalDragGestures(
                                     onDragStart = { wheelDragPx = 0f },
@@ -1096,7 +1107,7 @@ fun MyWaveFullScreen(
                             .pointerInput(selectedMoodIdx) {
                                 detectTapGestures { tapOffset ->
                                     val cx = size.width / 2f
-                                    val radius = size.width * 0.50f
+                                    val radius = size.width * 0.68f
                                     val cy = radius + 12.dp.toPx()
                                     val dx = tapOffset.x - cx
                                     val dy = tapOffset.y - cy
@@ -1118,7 +1129,7 @@ fun MyWaveFullScreen(
                     ) {
                         val density = androidx.compose.ui.platform.LocalDensity.current
                         val widthPx = constraints.maxWidth.toFloat()
-                        val radiusPx = widthPx * 0.50f
+                        val radiusPx = widthPx * 0.68f
                         val topInsetPx = with(density) { 12.dp.toPx() }
                         val onSurfaceColor = MaterialTheme.colorScheme.onSurface
                         val surfaceHighColor = MaterialTheme.colorScheme.surfaceContainerHigh
@@ -1199,7 +1210,7 @@ fun MyWaveFullScreen(
                         }
 
                         // Mood label + icon centered inside each visible pizza slice
-                        val labelRadiusPx = radiusPx * 0.72f
+                        val labelRadiusPx = radiusPx * 0.74f
                         val normAnim = ((animWheelIdx % moodCount) + moodCount) % moodCount
                         WAVE_MOODS.forEachIndexed { idx, mood ->
                             var diff = idx - normAnim
@@ -1212,7 +1223,7 @@ fun MyWaveFullScreen(
                                 val xPx = (kotlin.math.sin(angleRad) * labelRadiusPx).toFloat()
                                 val yPx = topInsetPx + (radiusPx - (kotlin.math.cos(angleRad) * labelRadiusPx).toFloat())
                                 val isCenter = kotlin.math.abs(diff) < 0.45f
-                                val sliceAlpha = (1f - kotlin.math.abs(diff) * 0.32f).coerceIn(0.35f, 1f)
+                                val sliceAlpha = (1f - kotlin.math.abs(diff) * 0.30f).coerceIn(0.42f, 1f)
                                 val moodIcon = when (mood.stationId) {
                                     "user:onyourwave" -> Icons.Default.AutoAwesome
                                     "mood:newyear" -> Icons.Default.AcUnit
@@ -1225,21 +1236,21 @@ fun MyWaveFullScreen(
 
                                 Column(
                                     horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                                    verticalArrangement = Arrangement.spacedBy(7.dp),
                                     modifier = Modifier
                                         .graphicsLayer {
                                             translationX = xPx
-                                            translationY = yPx - 22.dp.toPx()
+                                            translationY = yPx - 38.dp.toPx()
                                             rotationZ = angleDeg
                                             alpha = sliceAlpha
                                         }
-                                        .widthIn(max = 88.dp)
+                                        .widthIn(max = 152.dp)
                                 ) {
                                     Text(
                                         text = mood.label.replace(" ❄", ""),
-                                        style = MaterialTheme.typography.labelMedium,
-                                        fontWeight = if (isCenter) FontWeight.Bold else FontWeight.Medium,
-                                        color = if (isCenter) onSurfaceColor else onSurfaceColor.copy(alpha = 0.78f),
+                                        fontSize = if (isCenter) 18.sp else 15.sp,
+                                        fontWeight = if (isCenter) FontWeight.Bold else FontWeight.SemiBold,
+                                        color = if (isCenter) onSurfaceColor else onSurfaceColor.copy(alpha = 0.82f),
                                         textAlign = TextAlign.Center,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
@@ -1247,8 +1258,8 @@ fun MyWaveFullScreen(
                                     Icon(
                                         imageVector = moodIcon,
                                         contentDescription = null,
-                                        tint = if (isCenter) primary else primary.copy(alpha = 0.72f),
-                                        modifier = Modifier.size(if (isCenter) 22.dp else 18.dp)
+                                        tint = if (isCenter) primary else primary.copy(alpha = 0.80f),
+                                        modifier = Modifier.size(if (isCenter) 36.dp else 28.dp)
                                     )
                                 }
                             }
