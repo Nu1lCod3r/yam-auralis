@@ -377,7 +377,7 @@ fun MainApp(
                             modifier = Modifier.padding(start = 12.dp)
                         ) {
                             Text(
-                                "v1.5.3 ❄",
+                                "v1.5.4 ❄",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSecondaryContainer,
