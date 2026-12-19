@@ -183,6 +183,12 @@ fun LandscapePlayerScreen(
         animationSpec = infiniteRepeatable(tween(14000, easing = LinearEasing), RepeatMode.Restart),
         label = "landPhaseSlow"
     )
+    val snowProgressState = infinite.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(16000, easing = LinearEasing), RepeatMode.Restart),
+        label = "landSnow"
+    )
 
     var showLyricsPane by remember(isWaveActive) { mutableStateOf(isWaveActive) }
     var lyricsLines by remember(currentTrack?.id) { mutableStateOf<List<LyricLine>>(emptyList()) }
@@ -233,6 +239,28 @@ fun LandscapePlayerScreen(
                             scaleY = 1.25f
                         }
                 )
+            }
+            // Gentle New Year snowfall overlay in Landscape mode
+            if (UiCustomization.snowfallEnabled) {
+                Canvas(modifier = Modifier.fillMaxSize()) {
+                    val snowProgress = snowProgressState.value
+                    val w = size.width
+                    val h = size.height
+                    for (i in 0 until 28) {
+                        val seedX = ((i * 73 + 19) % 100) / 100f
+                        val seedY = ((i * 41 + 7) % 100) / 100f
+                        val speed = 0.7f + (i % 4) * 0.22f
+                        val y = ((seedY + snowProgress * speed) % 1f) * h
+                        val drift = sin((snowProgress * Math.PI * 2.0 + i).toDouble()).toFloat() * 14.dp.toPx()
+                        val x = (seedX * w + drift).coerceIn(0f, w)
+                        val r = (1.6f + (i % 3) * 1.1f).dp.toPx()
+                        drawCircle(
+                            color = Color.White.copy(alpha = 0.24f + (i % 3) * 0.14f),
+                            radius = r,
+                            center = Offset(x, y)
+                        )
+                    }
+                }
             }
             // 2. Beat-reactive Monet Aurora Orbs backdrop
             Canvas(modifier = Modifier.fillMaxSize()) {
